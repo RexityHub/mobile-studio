@@ -2,8 +2,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("com.google.devtools.ksp")
-    id("org.jetbrains.kotlin.serialization")
-    id("kotlinx-serialization")
+    id("org.jetbrains.kotlin.plugin.serialization")
 }
 
 android {
@@ -100,4 +99,3 @@ dependencies {
 }
 
 ksp { arg("room.schemaLocation", "$projectDir/schemas"); arg("moshi.serialization", "true") }
-tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach { kotlinOptions { freeCompilerArgs += listOf("-Xopt-in=kotlin.RequiresOptIn","-Xopt-in=kotlinx.coroutines.ExperimentalCoroutinesApi","-Xopt-in=androidx.compose.material3.ExperimentalMaterial3Api","-Xopt-in=androidx.compose.foundation.ExperimentalFoundationApi","-Xopt-in=androidx.compose.animation.ExperimentalAnimationApi","-Xopt-in=androidx.lifecycle.ExperimentalLifecycleApi") } }
