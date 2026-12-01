@@ -3,29 +3,54 @@ on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
-      - uses: android-actions/setup-android@v3
-        with:
-          api-level: 34
-          build-tools: 34.0.0
-          ndk-version: r26d
-          cache: gradle
-      - name: Verify SDK
+      - name: Setup Android SDK (manual, reliable)
         run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
+          # Use GitHub's pre-installed SDK
+          export ANDROID_SDK_ROOT=/usr/local/lib/android/sdk
+          export PATH=$PATH:$ANDROID_SDK_ROOT/platform-tools
+          
+          # Find cmdline-tools
+          CMDLINE_TOOLS=$(find $ANDROID_SDK_ROOT -name "sdkmanager" -type f 2>/dev/null | head -1)
+          if [ -z "$CMDLINE_TOOLS" ]; then
+            echo "No sdkmanager found, installing commandlinetools..."
+            mkdir -p $HOME/android-sdk
+            cd $HOME/android-sdk
+            wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+            unzip -q commandlinetools-linux-11076708_latest.zip
+            mv cmdline-tools $ANDROID_SDK_ROOT/cmdline-tools/latest
+            export ANDROID_SDK_ROOT=$HOME/android-sdk
+            export PATH=$PATH:$ANDROID_SDK_ROOT/cmdline-tools/latest/bin
+          else
+            export PATH=$PATH:$(dirname $CMDLINE_TOOLS)
+          fi
+          
+          echo "Using sdkmanager: $(which sdkmanager)"
           echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
-          ls -la $ANDROID_SDK_ROOT/
-          ls -la $ANDROID_SDK_ROOT/cmdline-tools/
+          
+          # Accept licenses and install
+          yes | sdkmanager --licenses 2>&1 | tail -5
+          sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools" 2>&1 | tail -10
+          
+          # Verify
           ls -la $ANDROID_SDK_ROOT/platforms/
           ls -la $ANDROID_SDK_ROOT/build-tools/
       - name: Build Debug APK
-        run: ./gradlew assembleDebug --no-daemon --stacktrace
+        env:
+          ANDROID_SDK_ROOT: ${{ env.ANDROID_SDK_ROOT || '/usr/local/lib/android/sdk' }}
+        run: |
+          export ANDROID_SDK_ROOT=/usr/local/lib/android/sdk
+          CMDLINE_TOOLS=$(find $ANDROID_SDK_ROOT -name "sdkmanager" -type f 2>/dev/null | head -1)
+          if [ -n "$CMDLINE_TOOLS" ]; then
+            export PATH=$PATH:$(dirname $CMDLINE_TOOLS)
+          fi
+          ./gradlew assembleDebug --no-daemon --stacktrace
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
