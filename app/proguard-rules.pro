@@ -1,0 +1,45 @@
+-keep class kotlinx.serialization.** { *; }
+-keep class com.mobilestudio.** { *; }
+-keep class * extends androidx.room.Entity { *; }
+-keep class * implements androidx.room.TypeConverter { *; }
+-keep class org.koin.** { *; }
+-keep class com.google.android.filament.** { *; }
+-keep class filament.** { *; }
+-keep class coil.** { *; }
+-keep class com.squareup.moshi.** { *; }
+-keep class okhttp3.** { *; }
+-keep class okio.** { *; }
+-keep class retrofit2.** { *; }
+-keep class kotlinx.coroutines.** { *; }
+-keep class androidx.compose.** { *; }
+-keep class com.google.android.material.** { *; }
+-keep class androidx.lifecycle.** { *; }
+-keep class androidx.navigation.** { *; }
+-keep class androidx.work.** { *; }
+-keep class androidx.datastore.** { *; }
+-keep class com.google.protobuf.** { *; }
+-keep class io.noties.markwon.** { *; }
+-keep class com.google.common.** { *; }
+-keep class org.apache.commons.** { *; }
+-dontwarn kotlinx.serialization.**
+-dontwarn com.google.android.filament.**
+-dontwarn filament.**
+-dontwarn coil.**
+-dontwarn com.squareup.moshi.**
+-dontwarn okhttp3.**
+-dontwarn okio.**
+-dontwarn retrofit2.**
+-dontwarn kotlinx.coroutines.**
+-dontwarn androidx.compose.**
+-dontwarn com.google.android.material.**
+-dontwarn androidx.lifecycle.**
+-dontwarn androidx.navigation.**
+-dontwarn androidx.work.**
+-dontwarn androidx.datastore.**
+-dontwarn com.google.protobuf.**
+-dontwarn io.noties.markwon.**
+-dontwarn com.google.common.**
+-dontwarn org.apache.commons.**
+-keepclassmembers enum * { public static **[] values(); public static ** valueOf(java.lang.String); }
+-keep class * implements android.os.Parcelable { public static final android.os.Parcelable$Creator *; }
+-keepclassmembers class * implements java.io.Serializable { static final long serialVersionUID; private static final java.io.ObjectStreamField[] serialPersistentFields; private void writeObject(java.io.ObjectOutputStream); private void readObject(java.io.ObjectInputStream); java.lang.Object writeReplace(); java.lang.Object readResolve(); }

@@ -1,0 +1,8 @@
+Manifest-Version: 1.0
+Implementation-Title: Gradle
+Implementation-Version: 8.5
+Class-Path: gradle-bootstrap-8.5.jar gradle-base-services-8.5.jar gradle
+ -worker-services-8.5.jar gradle-core-api-8.5.jar gradle-core-8.5.jar gr
+ adle-persistent-cache-8.5.jar
+Main-Class: org.gradle.launcher.GradleMain
+
