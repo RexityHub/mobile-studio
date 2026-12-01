@@ -9,23 +9,27 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Install Android SDK
+      - name: Diagnose SDK
         run: |
-          sudo apt-get update && sudo apt-get install -y wget unzip
-          mkdir -p $HOME/android-sdk
-          cd $HOME/android-sdk
-          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O cmdline-tools.zip
-          unzip -q cmdline-tools.zip -d cmdline-tools
-          mv cmdline-tools/cmdline-tools cmdline-tools/latest
-          export ANDROID_SDK_ROOT=$HOME/android-sdk
+          echo "=== Checking /usr/local/lib/android/sdk ==="
+          ls -la /usr/local/lib/android/sdk/ 2>/dev/null || echo "NOT FOUND"
+          echo "=== Checking ANDROID_HOME ==="
+          echo $ANDROID_HOME
+          echo "=== Checking cmdline-tools ==="
+          ls -la /usr/local/lib/android/sdk/cmdline-tools/ 2>/dev/null || echo "NOT FOUND"
+          echo "=== Checking platforms ==="
+          ls -la /usr/local/lib/android/sdk/platforms/ 2>/dev/null || echo "NOT FOUND"
+      - name: Install missing SDK components
+        run: |
+          export ANDROID_SDK_ROOT=/usr/local/lib/android/sdk
           export PATH=$PATH:$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$ANDROID_SDK_ROOT/platform-tools
-          yes | sdkmanager --licenses
-          sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools"
+          yes | sdkmanager --licenses 2>/dev/null || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools" 2>&1 | tail -20
       - name: Build Debug APK
         run: |
-          export ANDROID_SDK_ROOT=$HOME/android-sdk
+          export ANDROID_SDK_ROOT=/usr/local/lib/android/sdk
           export PATH=$PATH:$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$ANDROID_SDK_ROOT/platform-tools
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon --stacktrace
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
